@@ -21,13 +21,79 @@ class FinanceManagerApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Personal Finance Manager")
+        self.root.geometry("1400x950")
+        self.root.minsize(1100, 800)
+        self.root.configure(bg="#dcecff")
+
         self.expenses = []
+        self.budget = 1500.00
         self.load_data()
 
         # Set up main window layout
+        self.setup_styles()
         self.setup_ui()
         self.display_all_expenses()
+        #self.update_totals()
 
+    def setup_styles(self):
+        # ttk styling keeps the colorful buttons consistent across systems
+        style = ttk.Style()
+        style.theme_use("clam")
+
+        style.configure(
+            "Finance.Treeview",
+            background="#ffffff",
+            foreground="#142d55",
+            fieldbackground="#ffffff",
+            rowheight=48,
+            font=("Arial", 12),
+            borderwidth=0
+        )
+        style.configure(
+            "Finance.Treeview.Heading",
+            background="#174f8c",
+            foreground="white",
+            font=("Arial", 12, "bold"),
+            relief="flat",
+            padding=12
+        )
+        style.map(
+            "Finance.Treeview",
+            background=[("selected", "#c9e4ff")],
+            foreground=[("selected", "#142d55")]
+        )
+
+        style.configure(
+            "Finance.TCombobox",
+            fieldbackground="white",
+            background="white",
+            foreground="#142d55",
+            font=("Arial", 11)
+        )
+
+        for name, color, active in [
+            ("Add.TButton", "#16a34a", "#12813b"),
+            ("Delete.TButton", "#ef4444", "#c92f2f"),
+            ("Summary.TButton", "#1682e8", "#0e63b7"),
+            ("Visualize.TButton", "#7040d8", "#5630ad"),
+            ("Budget.TButton", "#e59a16", "#c17d0b"),
+        ]:
+            style.configure(
+                name,
+                background=color,
+                foreground="white",
+                font=("Arial", 12, "bold"),
+                borderwidth=0,
+                padding=(18, 12),
+                relief="flat"
+            )
+            style.map(
+                name,
+                background=[("active", active), ("pressed", active)],
+                foreground=[("active", "white"), ("pressed", "white")]
+            )
+
+    
     def setup_ui(self):
         # Labels and Entry widgets for adding an expense
         tk.Label(self.root, text="Description:").grid(row=0, column=0)
