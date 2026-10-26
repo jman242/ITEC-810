@@ -1,0 +1,27 @@
+import tkinter as tk
+from tkinter import messagebox
+from tkinter import *
+import customtkinter
+
+root = customtkinter.CTk()
+
+notification_box = Label(root, font=50)
+notification_box.pack()
+
+def notification_message(notification):
+
+    # Create Variable for notifications
+    match notification:
+    
+        case 1:
+            messagebox.showerror("showerror", message="Error Message")
+        case 2:
+            messagebox.showinfo("showinfo", message="Info Message")
+        case 3:
+            messagebox.showwarning("showwarning", message="Warning Message")
+        case _:
+            return ""
+
+print(notification_message())
+root.mainloop()
+
