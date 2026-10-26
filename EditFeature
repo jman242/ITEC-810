@@ -1,0 +1,25 @@
+#edit feature
+import tkinter as tk
+from tkinter import messagebox
+from tkinter import *
+
+
+# Edit expense button
+add_button = tk.Button(self.root, text="Edit Expense", command=self.edit_expense)
+add_button.grid(row=5, column=2)
+
+
+def edit_expense(self):
+    try:
+        selected_item = self.tree.selection()[0]
+        current_values = self.tree.item(selected_item, 'values')
+
+        self.tree.item(selected_item,values=(self.description_entry.get(),self.amount_entry.get(), self.category_combobox.get()))
+
+            
+
+    except IndexError:
+        messagebox.showwarning("Selection Error,", "please select an item to edit")
+
+    # Save data after editing
+    self.save_data()
