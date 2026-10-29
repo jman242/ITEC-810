@@ -2,6 +2,8 @@
 
 import tkinter as tk
 from tkinter import messagebox, ttk
+from datetime import datetime
+from tkcalendar import DateEntry
 import json
 import os
 import matplotlib.pyplot as plt
@@ -9,13 +11,14 @@ import matplotlib.pyplot as plt
 
 # Expense Class to represent individual expenses
 class Expense:
-    def __init__(self, description, amount, category):
+    def __init__(self, description, amount, category, date):
         self.description = description
         self.amount = float(amount)
         self.category = category
+        self.date = date
 
     def __repr__(self):
-        return f"{self.description}: ${self.amount:.2f} [{self.category}]"
+        return f"{self.date} | {self.description}: ${self.amount:.2f} [{self.category}]"
 
 
 class FinanceManagerApp:
@@ -152,7 +155,7 @@ class FinanceManagerApp:
                 highlightthickness=1
             )
             entry_card.pack(fill="x", pady=(0, 18))
-            entry_card.configure(height=205)
+            entry_card.configure(height=225)
             entry_card.pack_propagate(False)
 
             # Finance icon / message
@@ -226,6 +229,23 @@ class FinanceManagerApp:
             )
             self.category_combobox.set("Food")
             form.columnconfigure(1, weight=1)
+
+            tk.Label(
+                form, text="Date:",
+                bg="#f8fbff",
+                fg="#17345f",
+                font=label_font).grid(row=3, column=0, sticky="e", padx=(0,12), pady=7)
+            self.date_entry = DateEntry(
+                form,
+                date_pattern="yyyy-mm-dd"
+                )
+            self.date_entry.grid(
+                row=3,
+                column=1,
+                sticky="ew",
+                pady=7
+                )
+            
 
             # Add button
             add_area = tk.Frame(entry_card, bg="#f8fbff", width=300)
@@ -309,7 +329,7 @@ class FinanceManagerApp:
 
             self.tree = ttk.Treeview(
                 table_area,
-                columns=("Description", "Amount", "Category", "Budget"),
+                columns=("Date", "Description", "Amount", "Category", "Budget"),
                 show="headings",
                 style="Finance.Treeview",
                 selectmode="browse"
@@ -319,11 +339,13 @@ class FinanceManagerApp:
             self.tree.heading("Amount", text="Amount")
             self.tree.heading("Category", text="Category")
             self.tree.heading("Budget", text="Budget After Expense")
+            self.tree.heading("Date", text="Date")
 
             self.tree.column("Description", anchor="w", width=360)
-            self.tree.column("Amount", anchor="center", width=240)
-            self.tree.column("Category", anchor="center", width=360)
+            self.tree.column("Amount", anchor="center", width=200)
+            self.tree.column("Category", anchor="center", width=240)
             self.tree.column("Budget", anchor="center", width=300)
+            self.tree.column("Date", anchor="center", width=150)
 
             self.tree.tag_configure("even", background="#ffffff")
             self.tree.tag_configure("odd", background="#edf6ff")
@@ -471,11 +493,22 @@ class FinanceManagerApp:
             messagebox.showerror("Error", "Amount must be a number.")
             return
 
-        expense = Expense(description, amount, category)
+        #expense = Expense(description, amount, category)
+        date = self.date_entry.get()
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            messagebox.showerror( #update with notification feature
+                "Error",
+                "Date must be in YYYY-MM-DD format."
+                )
+            return
+        expense = Expense (description, amount, category, date)
+                              
         self.expenses.append(expense)
 
         # Add to the TreeView
-        self.tree.insert('', tk.END, values=(description, f"${amount:.2f}", category))
+        self.tree.insert('', tk.END, values=(date, description, f"${amount:.2f}", category))
 
         # Clear entries
         self.description_entry.delete(0, tk.END)
@@ -523,6 +556,7 @@ class FinanceManagerApp:
             self.tree.insert(
                 "", tk.END,
                 values=(
+                    expense.date,
                     expense.description,
                     f"${expense.amount:.2f}",
                     expense.category,
@@ -584,7 +618,7 @@ class FinanceManagerApp:
 
     def save_data(self):
         # Save the current expenses to a JSON file
-        data = [{"description": e.description, "amount": e.amount, "category": e.category} for e in self.expenses]
+        data = [{"date": e.date, "description": e.description, "amount": e.amount, "category": e.category} for e in self.expenses]
         with open("expenses.json", "w") as f:
             json.dump(data, f)
 
@@ -593,7 +627,7 @@ class FinanceManagerApp:
         if os.path.exists("expenses.json"):
             with open("expenses.json", "r") as f:
                 data = json.load(f)
-                self.expenses = [Expense(d["description"], d["amount"], d["category"]) for d in data]
+                self.expenses = [Expense(d["description"], d["amount"], d["category"], d.get("date", datetime.today().strftime("%Y-%m-%d"))) for d in data]
         else:
             self.expenses = []
 
