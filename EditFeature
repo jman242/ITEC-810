@@ -11,6 +11,13 @@ add_button.grid(row=5, column=2)
 
 def edit_expense(self):
 
+    # Select Items
+    selected = self.tree.selection()
+
+    if not selected:
+        messagebox.showwarning("Selection Error,", "Please select an item to edit.")
+        return
+
     # Create edit window
     root2 = tk.Toplevel(self.root)
     root2.title("Edit Expense")
@@ -34,12 +41,6 @@ def edit_expense(self):
     category_combobox = ttk.Combobox(root2,values=["Food", "Rent", "Utilities", "Entertainment", "Other"])
     category_combobox.grid(row=1,column=3)
 
-    # Select Items
-    selected = self.tree.selection()
-
-    if not selected:
-        messagebox.showwarning("Selection Error,", "Please select an item to edit.")
-        return
             
     selected_item = selected[0]
     expense_index = self.tree.index(selected_item)
