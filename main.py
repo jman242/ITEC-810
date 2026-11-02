@@ -318,7 +318,7 @@ class FinanceManagerApp:
                 font=("Arial", 13, "bold")
             ).pack(side="left", padx=18, pady=14)
         
-            # ------------------------------------------------------------
+             # ------------------------------------------------------------
             # Search and Filter Controls
             # ------------------------------------------------------------
             filter_area = tk.Frame(table_card, bg="white")
@@ -375,6 +375,7 @@ class FinanceManagerApp:
                 filter_area,
                 text="Clear Filters",
                 command=self.clear_filters
+            ).pack(side="left", padx=5)
             ).pack(side="left", padx=5)
 
             # ------------------------------------------------------------
