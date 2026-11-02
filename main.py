@@ -376,7 +376,6 @@ class FinanceManagerApp:
                 text="Clear Filters",
                 command=self.clear_filters
             ).pack(side="left", padx=5)
-            ).pack(side="left", padx=5)
 
             # ------------------------------------------------------------
             # Expense TreeView
