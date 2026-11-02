@@ -10,82 +10,71 @@ add_button.grid(row=5, column=2)
 
 
 def edit_expense(self):
-    try:
-        selected_item = self.tree.selection()[0]
-        current_values = self.tree.item(selected_item, 'values')
 
-        self.tree.item(selected_item,values=(self.description_entry.get(),self.amount_entry.get(), self.category_combobox.get()))
+    # Create edit window
+    root2 = tk.Toplevel(self.root)
+    root2.title("Edit Expense")
+    root2.geometry('600x200')
 
+    # Create description label and entry
+    description_label = tk.Label(root2, text="Description")
+    description_label.grid(row=0,column=0)
+    description_entry = tk.Entry(root2)
+    description_entry.grid(row=1,column=0)
+
+    # Create amount label and entry
+    amount_label = tk.Label(root2, text="Amount")
+    amount_label.grid(row=0,column=1)
+    amount_entry = tk.Entry(root2, text="Enter Here")
+    amount_entry.grid(row=1, column=1)
+
+    # Create category label and entry
+    category_label = tk.Label(root2, text="Category")
+    category_label.grid(row=0,column=3)
+    category_combobox = ttk.Combobox(root2,values=["Food", "Rent", "Utilities", "Entertainment", "Other"])
+    category_combobox.grid(row=1,column=3)
+
+    # Select Items
+    selected = self.tree.selection()
+
+    if not selected:
+        messagebox.showwarning("Selection Error,", "Please select an item to edit.")
+        return
             
-
-    except IndexError:
-        messagebox.showwarning("Selection Error,", "please select an item to edit")
-
-    messagebox.showinfo(text="Click Edit Expense button to Save")
-
-    # Save data after editing
-    self.save_data()
+    selected_item = selected[0]
+    expense_index = self.tree.index(selected_item)
+    expense = self.expenses[expense_index]
 
 
+    description_entry.insert(0, expense.description)
+    amount_entry.insert(0, f"{expense.amount:.2f}")
+    category_combobox.set(expense.category)
 
-#WIP Edit Function
+    def confirm_edit():
 
-    #def edit_expense(self):
+        new_description = description_entry.get().strip()
+        new_amount_text = amount_entry.get().strip()
+        new_category = category_combobox.get().strip()
 
-        #try:
+        if not new_description or not new_amount_text or not new_category:
+            messagebox.showerror("Error", "All fields must be filled out.")
+            return
 
+        try:
+            new_amount = float(new_amount_text)
+        except ValueError:
+            messagebox.showerror("Error", "Amount must be a number")
+            return
 
-            #selected_item = self.tree.selection()[0] 
-            #current_values = self.tree.item(selected_item, 'values')
-            
+        expense.description = new_description
+        expense.amount = new_amount
+        expense.category = new_category
+        self.tree.item(selected_item, values=(new_description, f"{new_amount:.2f}", new_category))
+        self.save_data
+        root2.destroy()
 
-            # Create edit window
-            #root2 = tk.Tk()
-            #root2.title("Edit Expense")
-            #root2.geometry('600x200')
+    confirm_edit_button = tk.Button(root2, text="Confirm Edit", command=confirm_edit)
+    confirm_edit_button.grid(row=3,column=1,pady=10)
 
-            # Create edit variables
-            #description = self.description_entry.get()
-            #amount = self.amount_entry.get()
-            #category = self.category_combobox.get()
-
-
-            # Create description label and entry
-            #description_label = tk.Label(root2, text="Description")
-            #description_label.grid(row=0,column=0)
-            #description_entry = tk.Entry(root2)
-            #description_entry.grid(row=1,column=0)
-
-            # Create amount label and entry
-            #amount_label = tk.Label(root2, text="Amount")
-            #amount_label.grid(row=0,column=1)
-            #amount_entry = tk.Entry(root2, text="Enter Here")
-            #amount_entry.grid(row=1, column=1)
-
-            # Create category label and entry
-            #category_label = tk.Label(root2, text="Category")
-            #category_label.grid(row=0,column=3)
-            #category_combobox = ttk.Combobox(root2,values=["Food", "Rent", "Utilities", "Entertainment", "Other"])
-            #category_combobox.grid(row=1,column=3)
-
-
-            # Confirm button
-            #confirm_edit_button = tk.Button(root2, text="Confirm Edit", command=self.save_data)
-            #confirm_edit_button.grid(row=3,column=1,pady=10)
-
-
-
-            #self.tree.item(selected_item,text="", values=(description_entry.get(),amount_entry.get()
-                                              #  , category_combobox.get()))
-        
-
-            
-
-        #except IndexError:
-            #messagebox.showwarning("Selection Error,", "please select an item to edit")
-
-
-        # Save data after editing
-        #self.save_data()
 
         
