@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import messagebox
 from tkinter import *
 
-
+# WITHIN THE setup_ui FUNCTION
 # Edit expense button
 add_button = tk.Button(self.root, text="Edit Expense", command=self.edit_expense)
 add_button.grid(row=5, column=2)
