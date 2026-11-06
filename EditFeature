@@ -78,4 +78,82 @@ def edit_expense(self):
     confirm_edit_button.grid(row=3,column=1,pady=10)
 
 
-        
+ # Monthly Budget moved from the bottom summary cards
+# into the expense entry section.
+            budget_card = tk.Frame(
+                add_area, bg="#fff2d6",
+                highlightbackground="#f3c96b",
+                highlightthickness=1,
+                height=100
+            )
+            budget_card.pack(fill="x", pady=(0, 8))
+            budget_card.pack_propagate(False)
+
+            tk.Label(
+                budget_card, text="Monthly Budget",
+                bg="#fff2d6", fg="#684c13",
+                font=("Arial", 11, "bold")
+            ).pack(pady=(8, 3))
+
+            budget_row = tk.Frame(budget_card, bg="#fff2d6")
+            budget_row.pack()
+
+            self.budget_entry = tk.Entry(
+                budget_row, width=12,
+                bg="white", fg="#684c13",
+                relief="solid", bd=1,
+                justify="center",
+                font=("Arial", 14, "bold")
+            )
+            self.budget_entry.insert(0, f"{self.budget:.2f}")
+            self.budget_entry.pack(side="left", padx=5, ipady=2)
+
+            ttk.Button(
+                budget_row, text="Update",
+                command=self.update_totals,
+                style="Budget.TButton"
+            ).pack(side="left", padx=5)
+
+    def display_all_expenses(self):
+        # Load existing expenses into the TreeView on startup
+        running_budget = self.budget
+
+        for i, expense in enumerate(self.expenses):
+            running_budget -= expense.amount
+
+            self.tree.insert(
+                "", tk.END,
+                values=(
+                    expense.date,
+                    expense.description,
+                    f"${expense.amount:.2f}",
+                    expense.category,
+                    f"${running_budget:,.2f}"
+                ),
+                tags=("even" if i % 2 == 0 else "odd",)
+            )
+    def update_totals(self):
+        # Update total spending and remaining budget
+        total = sum(expense.amount for expense in self.expenses)
+
+        try:
+            budget = float(self.budget_entry.get())
+
+            if budget < 0:
+                raise ValueError
+
+            self.budget = budget
+
+        except ValueError:
+            budget = self.budget
+
+        remaining = budget - total
+
+        self.total_label.config(text=f"${total:,.2f}")
+        self.remaining_label.config(text=f"${remaining:,.2f}")
+
+
+        if remaining < 0:
+            self.remaining_label.config(fg="#c62828")
+        else:
+            self.remaining_label.config(fg="#126536")
