@@ -1,25 +1,27 @@
 # finance_manager.py
 
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import messagebox, ttk, filedialog
 from datetime import datetime
 from tkcalendar import DateEntry
 import json
 import os
 import matplotlib.pyplot as plt
+import shutil
+import uuid
 
 
 # Expense Class to represent individual expenses
 class Expense:
-    def __init__(self, description, amount, category, date):
+    def __init__(self, description, amount, category, date, receipt_path=None):
         self.description = description
         self.amount = float(amount)
         self.category = category
         self.date = date
+        self.receipt_path = receipt_path
 
     def __repr__(self):
         return f"{self.date} | {self.description}: ${self.amount:.2f} [{self.category}]"
-
 
 class FinanceManagerApp:
     def __init__(self, root):
@@ -409,19 +411,45 @@ class FinanceManagerApp:
             self.tree.pack(fill="both", expand=True)
         
             # ------------------------------------------------------------
+            # Receipt Attachment Buttons
+            # ------------------------------------------------------------
+            receipt_actions = tk.Frame(content, bg="#dcecff")
+            receipt_actions.pack(fill="x", pady=(0, 10))
+
+            ttk.Button(
+                receipt_actions,
+                text="Attach Receipt",
+                command=self.attach_receipt
+            ).pack(side="left", padx=5)
+
+            ttk.Button(
+                receipt_actions,
+                text="View Receipt",
+                command=self.view_receipt
+            ).pack(side="left", padx=5)
+
+            ttk.Button(
+                receipt_actions,
+                text="Delete Receipt",
+                command=self.delete_receipt
+            ).pack(side="left", padx=5)
+
+            # ------------------------------------------------------------
             # Action buttons
             # ------------------------------------------------------------
             actions = tk.Frame(content, bg="#dcecff")
             actions.pack(fill="x", pady=(0, 17))
 
             ttk.Button(
-                actions, text="◔  Show Summary",
+                actions, 
+                text="◔  Show Summary",
                 command=self.show_summary,
                 style="Summary.TButton"
             ).pack(side="left", fill="x", expand=True, padx=10, ipady=3)
 
             ttk.Button(
-                actions, text="▥  Visualize Spending",
+                actions, 
+                text="▥  Visualize Spending",
                 command=self.visualize_spending,
                 style="Visualize.TButton"
             ).pack(side="left", fill="x", expand=True, padx=(10, 0), ipady=3)
@@ -443,38 +471,38 @@ class FinanceManagerApp:
             total_card.pack_propagate(False)
 
             tk.Label(
-                total_card, text="Total Spending",
-                bg="#d9efff", fg="#17345f",
-                font=("Arial", 11, "bold")
+                    total_card, text="Total Spending",
+                    bg="#d9efff", fg="#17345f",
+                    font=("Arial", 11, "bold")
             ).pack(pady=(14, 0))
 
             self.total_label = tk.Label(
-                total_card, text="$0.00",
-                bg="#d9efff", fg="#123e78",
-                font=("Arial", 21, "bold")
+                    total_card, text="$0.00",
+                    bg="#d9efff", fg="#123e78",
+                    font=("Arial", 21, "bold")
             )
             self.total_label.pack(pady=3)
 
             # Remaining
             remaining_card = tk.Frame(
-                cards, bg="#dcf8e8",
-                highlightbackground="#91dfb1",
-                highlightthickness=1,
-                height=115
+                    cards, bg="#dcf8e8",
+                    highlightbackground="#91dfb1",
+                    highlightthickness=1,
+                    height=115
             )
             remaining_card.pack(side="left", fill="both", expand=True, padx=(8, 0))
             remaining_card.pack_propagate(False)
 
             tk.Label(
-                remaining_card, text="Remaining Budget",
-                bg="#dcf8e8", fg="#145c35",
-                font=("Arial", 11, "bold")
+                    remaining_card, text="Remaining Budget",
+                    bg="#dcf8e8", fg="#145c35",
+                    font=("Arial", 11, "bold")
             ).pack(pady=(14, 0))
 
             self.remaining_label = tk.Label(
-                remaining_card, text="$1500.00",
-                bg="#dcf8e8", fg="#126536",
-                font=("Arial", 21, "bold")
+                    remaining_card, text="$1500.00",
+                    bg="#dcf8e8", fg="#126536",
+                    font=("Arial", 21, "bold")
             )
             self.remaining_label.pack(pady=3)
 
@@ -486,19 +514,19 @@ class FinanceManagerApp:
             footer.pack_propagate(False)
 
             tk.Label(
-                footer,
-                text="▥  Small Steps. Bigger Financial Freedom.",
-                bg="#dcecff",
-                fg="#275685",
-                font=("Arial", 10, "bold")
+                    footer,
+                    text="▥  Small Steps. Bigger Financial Freedom.",
+                    bg="#dcecff",
+                    fg="#275685",
+                    font=("Arial", 10, "bold")
             ).pack(side="left")
 
             tk.Label(
-                footer,
-                text="Personal Finance Manager",
-                bg="#dcecff",
-                fg="#6b89a8",
-                font=("Arial", 9)
+                    footer,
+                    text="Personal Finance Manager",
+                    bg="#dcecff",
+                    fg="#6b89a8",
+                    font=("Arial", 9)
             ).pack(side="right")
 
     def draw_background(self):
@@ -530,8 +558,6 @@ class FinanceManagerApp:
             0, 780, 360, 1000, 0, 1000,
             fill="#b8dcff", outline=""
         )
-
-
 
     def add_expense(self):
         # Add a new expense
@@ -589,6 +615,7 @@ class FinanceManagerApp:
 
             self.tree.insert(
                 "", tk.END,
+                iid=str(i),
                 values=(
                     expense.date,
                     expense.description,
@@ -628,6 +655,7 @@ class FinanceManagerApp:
             if description_matches and category_matches:
                 self.tree.insert(
                     "", tk.END,
+                    iid=str(i),
                     values=(
                         expense.date,
                         expense.description,
@@ -700,22 +728,221 @@ class FinanceManagerApp:
         plt.pie(totals, labels=categories, autopct='%1.1f%%')
         plt.title("Spending by Category")
         plt.show()
+    def attach_receipt(self):
+        # Get the selected expense
+        selected = self.tree.selection()
 
+        if not selected:
+            messagebox.showwarning(
+                "No Expense Selected",
+                "Please select an expense before attaching a receipt."
+            )
+            return
+
+        expense_index = int(selected[0])
+        expense = self.expenses[expense_index]
+
+        # Open file selection window
+        file_path = filedialog.askopenfilename(
+            title="Select Receipt",
+            filetypes=[
+                ("Image Files", "*.jpg *.jpeg *.png"),
+                ("JPEG Files", "*.jpg *.jpeg"),
+                ("PNG Files", "*.png")
+            ]
+        )
+
+        if not file_path:
+            return
+
+        # Validate file format
+        allowed_extensions = (".jpg", ".jpeg", ".png")
+
+        if not file_path.lower().endswith(allowed_extensions):
+            messagebox.showerror(
+                "Invalid File",
+                "Only JPG, JPEG, and PNG files are allowed."
+            )
+            return
+
+        # Validate file size (5 MB maximum)
+        max_size = 5 * 1024 * 1024
+
+        if os.path.getsize(file_path) > max_size:
+            messagebox.showerror(
+                "File Too Large",
+                "Receipt images cannot exceed 5 MB."
+            )
+            return
+
+        # Create receipts folder if it does not exist
+        os.makedirs("receipts", exist_ok=True)
+
+        # Generate a unique filename
+        extension = os.path.splitext(file_path)[1].lower()
+        new_filename = str(uuid.uuid4()) + extension
+
+        destination = os.path.join("receipts", new_filename)
+
+        try:
+            # Copy receipt into application folder
+            shutil.copy2(file_path, destination)
+
+            # Remove previous receipt if one exists
+            if expense.receipt_path and os.path.exists(expense.receipt_path):
+                os.remove(expense.receipt_path)
+
+            # Save receipt path to expense
+            expense.receipt_path = destination
+
+            self.save_data()
+
+            messagebox.showinfo(
+                "Receipt Attached",
+                "Receipt successfully attached to the selected expense."
+            )
+
+        except OSError as error:
+            messagebox.showerror(
+                "Attachment Error",
+                f"Unable to attach receipt: {error}"
+            )
+
+
+    def view_receipt(self):
+        # Get selected expense
+        selected = self.tree.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "No Expense Selected",
+                "Please select an expense."
+            )
+            return
+
+        expense_index = int(selected[0])
+        expense = self.expenses[expense_index]
+
+        # Check whether receipt exists
+        if not expense.receipt_path:
+            messagebox.showinfo(
+                "No Receipt",
+                "There is no receipt attached to this expense."
+            )
+            return
+
+        if not os.path.exists(expense.receipt_path):
+            messagebox.showerror(
+                "Receipt Not Found",
+                "The attached receipt file could not be found."
+            )
+            return
+
+        # Open receipt using the computer's default image viewer
+        try:
+            if hasattr(os, "startfile"):
+                os.startfile(os.path.abspath(expense.receipt_path))
+            else:
+                import webbrowser
+                webbrowser.open(
+                    "file://" + os.path.abspath(expense.receipt_path)
+                )
+
+        except OSError as error:
+            messagebox.showerror(
+                "Unable to Open Receipt",
+                str(error)
+            )
+
+    def delete_receipt(self):
+            # Get selected expense
+            selected = self.tree.selection()
+
+            if not selected:
+                messagebox.showwarning(
+                    "No Expense Selected",
+                    "Please select an expense."
+                )
+                return
+
+            expense_index = int(selected[0])
+            expense = self.expenses[expense_index]
+
+            # Check whether receipt exists
+            if not expense.receipt_path:
+                messagebox.showinfo(
+                    "No Receipt",
+                    "There is no receipt attached to this expense."
+                )
+                return
+
+            # Confirm deletion
+            confirm = messagebox.askyesno(
+                "Delete Receipt",
+                "Are you sure you want to delete this receipt?"
+            )
+
+            if not confirm:
+                return
+
+            try:
+                # Delete the image file
+                if os.path.exists(expense.receipt_path):
+                    os.remove(expense.receipt_path)
+
+                # Remove receipt reference from expense
+                expense.receipt_path = None
+
+                self.save_data()
+
+                messagebox.showinfo(
+                    "Receipt Deleted",
+                    "Receipt successfully deleted."
+                )
+
+            except OSError as error:
+                messagebox.showerror(
+                    "Deletion Error",
+                    f"Unable to delete receipt: {error}"
+                )
     def save_data(self):
-        # Save the current expenses to a JSON file
-        data = [{"date": e.date, "description": e.description, "amount": e.amount, "category": e.category} for e in self.expenses]
+        # Save expenses and receipt attachments to JSON
+        data = [
+            {
+                "date": e.date,
+                "description": e.description,
+                "amount": e.amount,
+                "category": e.category,
+                "receipt_path": e.receipt_path
+            }
+            for e in self.expenses
+        ]
+
         with open("expenses.json", "w") as f:
-            json.dump(data, f)
+            json.dump(data, f, indent=4)
 
     def load_data(self):
-        # Load expenses from a JSON file
+            # Load expenses from JSON
         if os.path.exists("expenses.json"):
             with open("expenses.json", "r") as f:
                 data = json.load(f)
-                self.expenses = [Expense(d["description"], d["amount"], d["category"], d.get("date", datetime.today().strftime("%Y-%m-%d"))) for d in data]
+
+            self.expenses = [
+                Expense(
+                    d["description"],
+                    d["amount"],
+                    d["category"],
+                    d.get(
+                        "date",
+                        datetime.today().strftime("%Y-%m-%d")
+                    ),
+                    d.get("receipt_path")
+                )
+                for d in data
+            ]
+
         else:
             self.expenses = []
-
 
 if __name__ == "__main__":
     root = tk.Tk()
