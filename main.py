@@ -317,13 +317,69 @@ class FinanceManagerApp:
                 bg="#174f8c", fg="white",
                 font=("Arial", 13, "bold")
             ).pack(side="left", padx=18, pady=14)
+        
+             # ------------------------------------------------------------
+            # Search and Filter Controls
+            # ------------------------------------------------------------
+            filter_area = tk.Frame(table_card, bg="white")
+            filter_area.pack(fill="x", padx=12, pady=10)
 
+            # Search by expense description
             tk.Label(
-                table_header, text="Select a row to delete it",
-                bg="#174f8c", fg="#d9ecff",
-                font=("Arial", 9)
-            ).pack(side="right", padx=18, pady=16)
+                filter_area,
+                text="Search:",
+                bg="white",
+                fg="#17345f",
+                font=("Arial", 10, "bold")
+            ).pack(side="left", padx=(5, 8))
 
+            self.search_entry = tk.Entry(
+                filter_area,
+                width=30,
+                font=("Arial", 10)
+            )
+            self.search_entry.pack(side="left", padx=5, ipady=4)
+
+            ttk.Button(
+                filter_area,
+                text="Search",
+                command=self.filter_expenses
+            ).pack(side="left", padx=5)
+
+            # Filter by expense category
+            tk.Label(
+                filter_area,
+                text="Category:",
+                bg="white",
+                fg="#17345f",
+                font=("Arial", 10, "bold")
+            ).pack(side="left", padx=(15, 5))
+
+            self.filter_category_combobox = ttk.Combobox(
+                filter_area,
+                values=[
+                    "All Categories",
+                    "Food",
+                    "Rent",
+                    "Utilities",
+                    "Entertainment",
+                    "Other"
+                ],
+                state="readonly",
+                width=18
+            )
+            self.filter_category_combobox.pack(side="left", padx=5)
+            self.filter_category_combobox.set("All Categories")
+
+            ttk.Button(
+                filter_area,
+                text="Clear Filters",
+                command=self.clear_filters
+            ).pack(side="left", padx=5)
+
+            # ------------------------------------------------------------
+            # Expense TreeView
+            # ------------------------------------------------------------
             table_area = tk.Frame(table_card, bg="white")
             table_area.pack(fill="both", expand=True, padx=8, pady=8)
 
@@ -351,7 +407,7 @@ class FinanceManagerApp:
             self.tree.tag_configure("odd", background="#edf6ff")
 
             self.tree.pack(fill="both", expand=True)
-
+        
             # ------------------------------------------------------------
             # Action buttons
             # ------------------------------------------------------------
@@ -507,8 +563,11 @@ class FinanceManagerApp:
                               
         self.expenses.append(expense)
 
-        # Add to the TreeView
-        self.tree.insert('', tk.END, values=(date, description, f"${amount:.2f}", category))
+        # Refresh the expense table
+        self.display_all_expenses()
+
+        # Update the spending totals
+        self.update_totals()
 
         # Clear entries
         self.description_entry.delete(0, tk.END)
@@ -516,38 +575,13 @@ class FinanceManagerApp:
 
         # Save data after adding an expense
         self.save_data()
-    def draw_background(self):
-        """Draw a subtle blue gradient and decorative diagonal bands."""
-        self.bg_canvas.delete("all")
-
-        # Base gradient
-        height = 1000
-        for y in range(height):
-            ratio = y / height
-            r = int(222 - (ratio * 8))
-            g = int(239 - (ratio * 5))
-            b = int(255 - (ratio * 1))
-            self.bg_canvas.create_line(
-                0, y, 2000, y,
-                fill=f"#{r:02x}{g:02x}{b:02x}"
-            )
-
-        # Decorative translucent-looking bands
-        self.bg_canvas.create_polygon(
-            0, 650, 250, 880, 0, 1000,
-            fill="#c9e5ff", outline=""
-        )
-        self.bg_canvas.create_polygon(
-            1400, 550, 2000, 900, 2000, 1000, 1250, 1000,
-            fill="#c6e3ff", outline=""
-        )
-        self.bg_canvas.create_polygon(
-            0, 780, 360, 1000, 0, 1000,
-            fill="#b8dcff", outline=""
-        )
 
     def display_all_expenses(self):
-        # Load existing expenses into the TreeView on startup
+        # Clear existing rows before displaying expenses
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+
+        # Calculate the remaining budget as expenses are displayed
         running_budget = self.budget
 
         for i, expense in enumerate(self.expenses):
@@ -562,8 +596,59 @@ class FinanceManagerApp:
                     expense.category,
                     f"${running_budget:,.2f}"
                 ),
-                tags=("even" if i % 2 == 0 else "odd",)
+                      tags=("even" if i % 2 == 0 else "odd",)
             )
+
+    def filter_expenses(self):
+        # Get the search text and selected category
+        search_text = self.search_entry.get().strip().casefold()
+        selected_category = self.filter_category_combobox.get()
+
+        # Clear the current table rows
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+
+        # Calculate the remaining budget
+        running_budget = self.budget
+
+        # Check each expense against the search and category filters
+        for i, expense in enumerate(self.expenses):
+            running_budget -= expense.amount
+
+            description_matches = (
+                search_text in expense.description.casefold()
+            )
+
+            category_matches = (
+                selected_category == "All Categories"
+                or expense.category == selected_category
+            )
+
+            # Display expenses that match both filters
+            if description_matches and category_matches:
+                self.tree.insert(
+                    "", tk.END,
+                    values=(
+                        expense.date,
+                        expense.description,
+                        f"${expense.amount:.2f}",
+                        expense.category,
+                        f"${running_budget:,.2f}"
+                    ),
+                    tags=("even" if i % 2 == 0 else "odd",)
+                )
+
+    def clear_filters(self):
+        # Clear the search field
+        self.search_entry.delete(0, tk.END)
+
+        # Reset the category selection
+        self.filter_category_combobox.set("All Categories")
+
+        # Display all expenses again
+        self.display_all_expenses()
+
+    
     def update_totals(self):
         # Update total spending and remaining budget
         total = sum(expense.amount for expense in self.expenses)
