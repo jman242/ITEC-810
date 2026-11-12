@@ -9,6 +9,7 @@ import os
 import matplotlib.pyplot as plt
 import shutil
 import uuid
+import csv
 
 
 # Expense Class to represent individual expenses
@@ -45,7 +46,7 @@ class FinanceManagerApp:
     def setup_styles(self):
         # ttk styling keeps the colorful buttons consistent across systems
         style = ttk.Style()
-        style.theme_use("clam")
+        style.theme_use("default")
 
         style.configure(
             "Finance.Treeview",
@@ -408,7 +409,7 @@ class FinanceManagerApp:
         self.tree.tag_configure("odd", background="#edf6ff")
 
         self.tree.pack(fill="both", expand=True)
-
+        
         # ------------------------------------------------------------
         # Receipt Attachment Buttons
         # ------------------------------------------------------------
@@ -447,7 +448,7 @@ class FinanceManagerApp:
         ).pack(side="left", fill="x", expand=True, padx=10, ipady=3)
 
         ttk.Button(
-            actions,
+            actions, 
             text="▥  Visualize Spending",
             command=self.visualize_spending,
             style="Visualize.TButton"
@@ -519,6 +520,8 @@ class FinanceManagerApp:
             fg="#275685",
             font=("Arial", 10, "bold")
         ).pack(side="left")
+        
+        ttk.Button( footer, text="Export table view to CSV", command=self.export_visible_data).pack(side="right", padx=(10,0))
 
         tk.Label(
             footer,
@@ -579,7 +582,7 @@ class FinanceManagerApp:
         try:
             datetime.strptime(date, "%Y-%m-%d")
         except ValueError:
-            messagebox.showerror(  # update with notification feature
+            messagebox.showerror( # update with notification feature
                 "Error",
                 "Date must be in YYYY-MM-DD format."
             )
@@ -600,6 +603,18 @@ class FinanceManagerApp:
 
         # Save data after adding an expense
         self.save_data()
+        
+        # Confirmation message
+        messagebox.showinfo(
+            "Expense Saved",
+            f"The following expense has been saved:\n\n"
+            f"Date: {date}\n"
+            f"Description: {description}\n"
+            f"Amount: ${amount:.2f}\n"
+            f"Category: {category}"
+        )
+
+        
 
     def display_all_expenses(self):
         # Clear existing rows before displaying expenses
@@ -642,12 +657,12 @@ class FinanceManagerApp:
             running_budget -= expense.amount
 
             description_matches = (
-                    search_text in expense.description.casefold()
+                search_text in expense.description.casefold()
             )
 
             category_matches = (
-                    selected_category == "All Categories"
-                    or expense.category == selected_category
+                selected_category == "All Categories"
+                or expense.category == selected_category
             )
 
             # Display expenses that match both filters
@@ -675,6 +690,7 @@ class FinanceManagerApp:
         # Display all expenses again
         self.display_all_expenses()
 
+    
     def update_totals(self):
         # Update total spending and remaining budget
         total = sum(expense.amount for expense in self.expenses)
@@ -694,6 +710,7 @@ class FinanceManagerApp:
 
         self.total_label.config(text=f"${total:,.2f}")
         self.remaining_label.config(text=f"${remaining:,.2f}")
+
 
         if remaining < 0:
             self.remaining_label.config(fg="#c62828")
@@ -725,7 +742,6 @@ class FinanceManagerApp:
         plt.pie(totals, labels=categories, autopct='%1.1f%%')
         plt.title("Spending by Category")
         plt.show()
-
     def attach_receipt(self):
         # Get the selected expense
         selected = self.tree.selection()
@@ -805,6 +821,7 @@ class FinanceManagerApp:
                 "Attachment Error",
                 f"Unable to attach receipt: {error}"
             )
+
 
     def view_receipt(self):
         # Get selected expense
@@ -902,7 +919,26 @@ class FinanceManagerApp:
                 "Deletion Error",
                 f"Unable to delete receipt: {error}"
             )
-
+    def export_visible_data(self): #CSV
+        #default filename YYYY_MM_DD_HHMMSS.csv
+        default_filename = datetime.now().strftime("%Y_%m_%d_%H%M%S.csv")
+        #path and details
+        file_path = filedialog.asksaveasfilename(
+            title="Export Expenses", initialfile=default_filename, defaultextension=".csv", filetypes=[ ("CSV Files", "*.csv"), ("All Files", "*.*")]
+        )
+        if not file_path:
+            return
+        try:
+            with open(file_path, "w", newline="", encoding="utf-8") as csvfile:
+                writer = csv.writer(csvfile)
+                
+                writer.writerow(["Date", "Description", "Amount", "Category"])
+                for item in self.tree.get_children():
+                    writer.writerow(self.tree.item(item)["values"])
+            messagebox.showinfo( "Export Successful", f"Expenses exported to \n{file_path}")
+        except OSError as error:
+            messagebox.showerror("Creation of the CSV failed.", f"Unable to export data:\n{error}")
+    
     def save_data(self):
         # Save expenses and receipt attachments to JSON
         data = [
@@ -941,7 +977,6 @@ class FinanceManagerApp:
 
         else:
             self.expenses = []
-
 
 if __name__ == "__main__":
     root = tk.Tk()
