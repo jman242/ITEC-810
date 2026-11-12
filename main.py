@@ -471,15 +471,15 @@ class FinanceManagerApp:
         total_card.pack_propagate(False)
 
         tk.Label(
-                total_card, text="Total Spending",
-                bg="#d9efff", fg="#17345f",
-                font=("Arial", 11, "bold")
+            total_card, text="Total Spending",
+            bg="#d9efff", fg="#17345f",
+            font=("Arial", 11, "bold")
         ).pack(pady=(14, 0))
 
         self.total_label = tk.Label(
-                total_card, text="$0.00",
-                bg="#d9efff", fg="#123e78",
-                font=("Arial", 21, "bold")
+            total_card, text="$0.00",
+            bg="#d9efff", fg="#123e78",
+            font=("Arial", 21, "bold")
         )
         self.total_label.pack(pady=3)
 
@@ -577,12 +577,12 @@ class FinanceManagerApp:
             messagebox.showerror("Error", "Amount must be a number.")
             return
 
-        #expense = Expense(description, amount, category)
+        # expense = Expense(description, amount, category)
         date = self.date_entry.get()
         try:
             datetime.strptime(date, "%Y-%m-%d")
         except ValueError:
-            messagebox.showerror( #update with notification feature
+            messagebox.showerror( # update with notification feature
                 "Error",
                 "Date must be in YYYY-MM-DD format."
             )
