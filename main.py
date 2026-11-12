@@ -30,7 +30,7 @@ class FinanceManagerApp:
         self.root = root
         self.root.title("Personal Finance Manager")
         self.root.geometry("1400x950")
-        self.root.minsize(1100, 800)
+        self.root.minsize(760, 600)
         self.root.configure(bg="#dcecff")
 
         self.expenses = []
@@ -122,7 +122,8 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Header
         # ------------------------------------------------------------
-        header = tk.Frame(main, bg="#174f8c", height=78)
+        self.header = tk.Frame(main, bg="#174f8c", height=78)
+        header = self.header
         header.pack(fill="x")
         header.pack_propagate(False)
 
@@ -145,24 +146,27 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Content
         # ------------------------------------------------------------
-        content = tk.Frame(main, bg="#dcecff")
-        content.pack(fill="both", expand=True, padx=32, pady=24)
+         self.content = tk.Frame(main, bg="#dcecff")
+        content = self.content
+        content.pack(fill="both", expand=True, padx=18, pady=12)
 
         # ------------------------------------------------------------
         # Top entry card
         # ------------------------------------------------------------
-        entry_card = tk.Frame(
+        self.entry_card = tk.Frame(
             content,
             bg="#f8fbff",
             highlightbackground="#c4dcf4",
             highlightthickness=1
         )
+        entry_card = self.entry_card
         entry_card.pack(fill="x", pady=(0, 18))
-        entry_card.configure(height=225)
+        entry_card.configure(height=205)
         entry_card.pack_propagate(False)
 
-        # Finance icon / message
-        intro = tk.Frame(entry_card, bg="#f8fbff", width=285)
+        # Finance icon/message
+        self.intro = tk.Frame(entry_card, bg="#f8fbff", width=210)
+        intro = self.intro
         intro.pack(side="left", fill="y", padx=(20, 5))
         intro.pack_propagate(False)
 
@@ -185,8 +189,9 @@ class FinanceManagerApp:
         ).pack(pady=2)
 
         # Form
-        form = tk.Frame(entry_card, bg="#f8fbff")
-        form.pack(side="left", fill="both", expand=True, padx=8, pady=22)
+        self.form = tk.Frame(entry_card, bg="#f8fbff")
+        form = self.form
+        form.pack(side="left", fill="both", expand=True, padx=8, pady=5)
 
         label_font = ("Arial", 11, "bold")
 
@@ -305,12 +310,12 @@ class FinanceManagerApp:
             bg="#ffffff",
             highlightbackground="#b9d5f2",
             highlightthickness=1,
-            height=345
+            height=300
         )
-        table_card.pack(fill="x", pady=(0, 17))
+        table_card.pack(fill="x", pady=(0, 10))
         table_card.pack_propagate(False)
 
-        table_header = tk.Frame(table_card, bg="#174f8c", height=50)
+        table_header = tk.Frame(table_card, bg="#174f8c", height=38)
         table_header.pack(fill="x")
         table_header.pack_propagate(False)
 
@@ -337,10 +342,10 @@ class FinanceManagerApp:
 
         self.search_entry = tk.Entry(
             filter_area,
-            width=30,
+            width=20,
             font=("Arial", 10)
         )
-        self.search_entry.pack(side="left", padx=5, ipady=4)
+        self.search_entry.pack(side="left", padx=5, ipady=3)
 
         ttk.Button(
             filter_area,
@@ -399,11 +404,11 @@ class FinanceManagerApp:
         self.tree.heading("Budget", text="Budget After Expense")
         self.tree.heading("Date", text="Date")
 
-        self.tree.column("Description", anchor="w", width=360)
-        self.tree.column("Amount", anchor="center", width=200)
-        self.tree.column("Category", anchor="center", width=240)
-        self.tree.column("Budget", anchor="center", width=300)
-        self.tree.column("Date", anchor="center", width=150)
+        self.tree.column("Description", anchor="w", width=260, minwidth=110, stretch=True)
+        self.tree.column("Amount", anchor="center", width=120, minwidth=75, stretch=True)
+        self.tree.column("Category", anchor="center", width=150, minwidth=90, stretch=True)
+        self.tree.column("Budget", anchor="center", width=190, minwidth=120, stretch=True)
+        self.tree.column("Date", anchor="center", width=115, minwidth=90, stretch=True)
 
         self.tree.tag_configure("even", background="#ffffff")
         self.tree.tag_configure("odd", background="#edf6ff")
@@ -465,7 +470,7 @@ class FinanceManagerApp:
             cards, bg="#d9efff",
             highlightbackground="#9dd1fa",
             highlightthickness=1,
-            height=115
+            height=78
         )
         total_card.pack(side="left", fill="both", expand=True, padx=(0, 8))
         total_card.pack_propagate(False)
@@ -479,7 +484,7 @@ class FinanceManagerApp:
         self.total_label = tk.Label(
             total_card, text="$0.00",
             bg="#d9efff", fg="#123e78",
-            font=("Arial", 21, "bold")
+            font=("Arial", 17, "bold")
         )
         self.total_label.pack(pady=3)
 
@@ -488,7 +493,7 @@ class FinanceManagerApp:
             cards, bg="#dcf8e8",
             highlightbackground="#91dfb1",
             highlightthickness=1,
-            height=115
+            height=78
         )
         remaining_card.pack(side="left", fill="both", expand=True, padx=(8, 0))
         remaining_card.pack_propagate(False)
@@ -502,7 +507,7 @@ class FinanceManagerApp:
         self.remaining_label = tk.Label(
             remaining_card, text="$1500.00",
             bg="#dcf8e8", fg="#126536",
-            font=("Arial", 21, "bold")
+            font=("Arial", 17, "bold")
         )
         self.remaining_label.pack(pady=3)
 
@@ -510,7 +515,7 @@ class FinanceManagerApp:
         # Footer
         # ------------------------------------------------------------
         footer = tk.Frame(main, bg="#dcecff", height=35)
-        footer.pack(fill="x", padx=32, pady=(0, 7))
+        footer.pack(fill="x", padx=18, pady=(0, 4))
         footer.pack_propagate(False)
 
         tk.Label(
@@ -530,6 +535,84 @@ class FinanceManagerApp:
             fg="#6b89a8",
             font=("Arial", 9)
         ).pack(side="right")
+        
+        # Recalculate table sizing whenever the window is resized.
+        self.root.bind("<Configure>", self.on_window_resize, add="+")
+
+    def on_window_resize(self, event):
+        """Adapt spacing, card heights, and table density to the available window."""
+        if event.widget is not self.root or not hasattr(self, "tree"):
+            return
+
+        width = max(event.width, 1)
+        height = max(event.height, 1)
+        compact = width < 1100 or height < 760
+        very_compact = width < 900 or height < 680
+
+        # Reduce outer whitespace first so all feature controls remain visible.
+        horizontal_pad = 10 if very_compact else (14 if compact else 18)
+        vertical_pad = 5 if very_compact else (8 if compact else 12)
+        self.content.pack_configure(
+            padx=horizontal_pad,
+            pady=vertical_pad
+        )
+
+        # Compress the entry form while preserving all four input rows.
+        entry_height = 166 if very_compact else (190 if compact else 205)
+        self.entry_card.configure(height=entry_height)
+        form_pad_y = 2 if very_compact else (4 if compact else 5)
+        self.form.pack_configure(pady=form_pad_y)
+
+        # Compact fonts and spacing for the expense table and action controls.
+        style = ttk.Style()
+        style.configure(
+            "Finance.Treeview",
+            rowheight=22 if very_compact else (26 if compact else 34),
+            font=("Arial", 8 if very_compact else (9 if compact else 10))
+        )
+        style.configure(
+            "Finance.Treeview.Heading",
+            font=("Arial", 8 if very_compact else (9 if compact else 10), "bold"),
+            padding=3 if very_compact else (4 if compact else 7)
+        )
+
+        # Keep the intro panel and right-side budget panel from consuming excess width.
+        if very_compact:
+            self.intro.configure(width=115)
+        elif compact:
+            self.intro.configure(width=155)
+        else:
+            self.intro.configure(width=210)
+
+        # Shrink the header, action gaps, summary cards, and footer on short screens.
+        self.header.configure(height=58 if compact else 78)
+        self.footer.configure(height=22 if compact else 35)
+        self.receipt_actions.pack_configure(pady=(0, 3 if very_compact else 6))
+        self.actions.pack_configure(pady=(0, 3 if very_compact else 6))
+        for card in self.cards.winfo_children():
+            card.configure(height=54 if very_compact else (62 if compact else 78))
+
+        # Keep the table as the flexible area; give it the remaining vertical space.
+        table_height = 110 if very_compact else (190 if compact else 300)
+        self.table_card.configure(height=table_height)
+
+        # Narrow screens need narrower minimums; columns share the available width.
+        available = max(width - (2 * horizontal_pad) - 30, 360)
+        columns = ("Date", "Description", "Amount", "Category", "Budget")
+        if very_compact:
+            minimums = {"Date": 72, "Description": 85, "Amount": 65,
+                        "Category": 70, "Budget": 95}
+            weights = [0.18, 0.28, 0.14, 0.14, 0.26]
+        else:
+            minimums = {"Date": 90, "Description": 110, "Amount": 75,
+                        "Category": 90, "Budget": 120}
+            weights = [0.20, 0.30, 0.14, 0.14, 0.22]
+
+        base = sum(minimums.values())
+        extra = max(0, available - base)
+        for index, column in enumerate(columns):
+            width_for_column = minimums[column] + int(extra * weights[index])
+            self.tree.column(column, width=width_for_column)
 
     def draw_background(self):
         """Draw a subtle blue gradient and decorative diagonal bands."""
@@ -587,6 +670,24 @@ class FinanceManagerApp:
                 "Date must be in YYYY-MM-DD format."
             )
             return
+        # Enforce the budget against expenses in the selected month only.
+        selected_month = date[:7]
+        monthly_spending = sum(
+            expense.amount for expense in self.expenses
+            if expense.date.startswith(selected_month)
+        )
+        remaining_budget = round(self.budget - monthly_spending, 2)
+
+        if amount > remaining_budget:
+            messagebox.showerror(
+                "Budget Exceeded",
+                f"This expense exceeds the available budget for "
+                f"{selected_month}.\n\n"
+                f"Available balance: ${remaining_budget:,.2f}\n"
+                f"Expense amount: ${amount:,.2f}"
+            )
+            return
+            
         expense = Expense(description, amount, category, date)
 
         self.expenses.append(expense)
@@ -622,18 +723,19 @@ class FinanceManagerApp:
             self.tree.delete(item)
 
         # Calculate the remaining budget as expenses are displayed
+        monthly_expenses = self.get_monthly_expenses()
         running_budget = self.budget
 
-        for i, expense in enumerate(self.expenses):
-            running_budget -= expense.amount
-
+        for i, expense in enumerate(monthly_expenses):
+            running_budget = round(running_budget - expense.amount, 2)
+            expense_index = self.expenses.index(expense)
             self.tree.insert(
                 "", tk.END,
-                iid=str(i),
+                iid=str(expense_index),
                 values=(
                     expense.date,
                     expense.description,
-                    f"${expense.amount:.2f}",
+                    f"${expense.amount:,.2f}",
                     expense.category,
                     f"${running_budget:,.2f}"
                 ),
@@ -650,35 +752,182 @@ class FinanceManagerApp:
             self.tree.delete(item)
 
         # Calculate the remaining budget
+        monthly_expenses = self.get_monthly_expenses()
         running_budget = self.budget
 
-        # Check each expense against the search and category filters
-        for i, expense in enumerate(self.expenses):
-            running_budget -= expense.amount
-
+        # Running balance includes every expense in the month, including
+        # rows hidden by the search or category filter.
+        for i, expense in enumerate(monthly_expenses):
+            running_budget = round(running_budget - expense.amount, 2)
             description_matches = (
-                search_text in expense.description.casefold()
+                    search_text in expense.description.casefold()
             )
-
             category_matches = (
-                selected_category == "All Categories"
-                or expense.category == selected_category
+                    selected_category == "All Categories"
+                    or expense.category == selected_category
             )
 
-            # Display expenses that match both filters
             if description_matches and category_matches:
                 self.tree.insert(
                     "", tk.END,
-                    iid=str(i),
                     values=(
                         expense.date,
                         expense.description,
-                        f"${expense.amount:.2f}",
+                        f"${expense.amount:,.2f}",
                         expense.category,
                         f"${running_budget:,.2f}"
                     ),
                     tags=("even" if i % 2 == 0 else "odd",)
                 )
+
+        def get_selected_expense_index(self):
+        """Return the underlying expense index for the selected table row."""
+        selection = self.tree.selection()
+        if not selection:
+            messagebox.showwarning(
+                "No Expense Selected",
+                "Please select an expense from the table first."
+            )
+            return None
+
+        try:
+            return int(selection[0])
+        except (TypeError, ValueError):
+            messagebox.showerror(
+                "Selection Error",
+                "Could not identify the selected expense."
+            )
+            return None
+
+    def delete_expense(self):
+        """Delete the selected expense after user confirmation."""
+        index = self.get_selected_expense_index()
+        if index is None:
+            return
+
+        expense = self.expenses[index]
+        confirmed = messagebox.askyesno(
+            "Confirm Delete",
+            f"Are you sure you want to delete this expense?\\n\\n"
+            f"{expense.description}: ${expense.amount:,.2f}"
+        )
+        if not confirmed:
+            return
+
+        del self.expenses[index]
+
+        # If the deleted record was being edited, leave edit mode.
+        if self.editing_expense_index == index:
+            self.cancel_edit()
+        elif self.editing_expense_index is not None and self.editing_expense_index > index:
+            self.editing_expense_index -= 1
+
+        self.save_data()
+        self.display_all_expenses()
+        self.update_totals()
+
+    def edit_expense(self):
+        """Load the selected expense into the entry fields for editing."""
+        index = self.get_selected_expense_index()
+        if index is None:
+            return
+
+        expense = self.expenses[index]
+        self.editing_expense_index = index
+
+        self.description_entry.delete(0, tk.END)
+        self.description_entry.insert(0, expense.description)
+
+        self.amount_entry.delete(0, tk.END)
+        self.amount_entry.insert(0, f"{expense.amount:.2f}")
+
+        self.category_combobox.set(expense.category)
+        self.date_entry.delete(0, tk.END)
+        self.date_entry.insert(0, expense.date)
+
+        self.add_button.config(
+            text="Save Changes",
+            command=self.save_edited_expense
+        )
+        self.cancel_edit_button.pack(fill="x", pady=(0, 8))
+
+    def save_edited_expense(self):
+        """Validate and save changes to the currently selected expense."""
+        if self.editing_expense_index is None:
+            return
+
+        index = self.editing_expense_index
+        old_expense = self.expenses[index]
+
+        description = self.description_entry.get().strip()
+        amount_text = self.amount_entry.get().strip()
+        category = self.category_combobox.get()
+        date = self.date_entry.get()
+
+        if not description or not amount_text or not category:
+            messagebox.showerror("Error", "All fields must be filled out.")
+            return
+
+        try:
+            amount = float(amount_text)
+            if not (0 < amount < float("inf")):
+                raise ValueError
+            amount = round(amount, 2)
+        except ValueError:
+            messagebox.showerror(
+                "Error", "Amount must be a valid number greater than zero."
+            )
+            return
+
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            messagebox.showerror(
+                "Error", "Date must be in YYYY-MM-DD format."
+            )
+            return
+
+        # Check the destination month's budget, excluding the old version
+        # of this expense so it is not counted twice.
+        selected_month = date[:7]
+        other_monthly_spending = sum(
+            expense.amount
+            for i, expense in enumerate(self.expenses)
+            if i != index and expense.date.startswith(selected_month)
+        )
+        remaining_for_edited_expense = round(
+            self.budget - other_monthly_spending, 2
+        )
+
+        if amount > remaining_for_edited_expense:
+            messagebox.showerror(
+                "Budget Exceeded",
+                f"This change exceeds the available budget for "
+                f"{selected_month}.\\n\\n"
+                f"Available balance: ${remaining_for_edited_expense:,.2f}\\n"
+                f"Edited expense: ${amount:,.2f}"
+            )
+            return
+
+        self.expenses[index] = Expense(description, amount, category, date)
+        self.cancel_edit()
+        self.save_data()
+        self.display_all_expenses()
+        self.update_totals()
+
+    def cancel_edit(self):
+        """Exit edit mode and clear the entry fields."""
+        self.editing_expense_index = None
+
+        self.description_entry.delete(0, tk.END)
+        self.amount_entry.delete(0, tk.END)
+        self.category_combobox.set("Food")
+
+        self.add_button.config(
+            text="＋  Add Expense",
+            command=self.add_expense
+        )
+        self.cancel_edit_button.pack_forget()
 
     def clear_filters(self):
         # Clear the search field
@@ -692,30 +941,52 @@ class FinanceManagerApp:
 
     
     def update_totals(self):
-        # Update total spending and remaining budget
-        total = sum(expense.amount for expense in self.expenses)
+        # Calculate spending only for the selected month.
+        monthly_expenses = self.get_monthly_expenses()
+        total = round(sum(expense.amount for expense in monthly_expenses), 2)
 
         try:
-            budget = float(self.budget_entry.get())
-
-            if budget < 0:
+            budget = float(self.budget_entry.get().strip())
+            if not (0 <= budget < float("inf")):
                 raise ValueError
+            budget = round(budget, 2)
+
+            # Do not permit a budget below spending already recorded
+            # for the selected month.
+            if budget < total:
+                messagebox.showerror(
+                    "Invalid Budget",
+                    f"The monthly budget cannot be lower than spending "
+                    f"already recorded for {self.get_selected_month()}.\n\n"
+                    f"Current spending: ${total:,.2f}\n"
+                    f"Minimum budget required: ${total:,.2f}"
+                )
+                self.budget_entry.delete(0, tk.END)
+                self.budget_entry.insert(0, f"{self.budget:.2f}")
+                return
 
             self.budget = budget
 
-        except ValueError:
-            budget = self.budget
+        except (ValueError, TypeError):
+            messagebox.showerror(
+                "Invalid Budget",
+                "Please enter a valid, non-negative budget amount."
+            )
+            self.budget_entry.delete(0, tk.END)
+            self.budget_entry.insert(0, f"{self.budget:.2f}")
+            return
 
-        remaining = budget - total
-
+        remaining = round(self.budget - total, 2)
         self.total_label.config(text=f"${total:,.2f}")
         self.remaining_label.config(text=f"${remaining:,.2f}")
-
 
         if remaining < 0:
             self.remaining_label.config(fg="#c62828")
         else:
             self.remaining_label.config(fg="#126536")
+
+        self.display_all_expenses()
+        self.save_data()
 
     def show_summary(self):
         # Show a summary of expenses by category
@@ -956,25 +1227,31 @@ class FinanceManagerApp:
             json.dump(data, f, indent=4)
 
     def load_data(self):
-        # Load expenses from JSON
+        # Load expenses from the existing JSON file.
         if os.path.exists("expenses.json"):
-            with open("expenses.json", "r") as f:
-                data = json.load(f)
+            try:
+                with open("expenses.json", "r", encoding="utf-8") as file:
+                    data = json.load(file)
 
-            self.expenses = [
-                Expense(
-                    d["description"],
-                    d["amount"],
-                    d["category"],
-                    d.get(
-                        "date",
-                        datetime.today().strftime("%Y-%m-%d")
-                    ),
-                    d.get("receipt_path")
+                self.expenses = [
+                    Expense(
+                        item["description"],
+                        item["amount"],
+                        item["category"],
+                        item.get(
+                            "date",
+                            datetime.today().strftime("%Y-%m-%d")
+                        ),
+                        item.get("receipt_path")
+                    )
+                    for item in data
+                ]
+            except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+                messagebox.showerror(
+                    "Data Loading Error",
+                    f"Could not load expense data:\n{error}"
                 )
-                for d in data
-            ]
-
+                self.expenses = []
         else:
             self.expenses = []
 
