@@ -29,12 +29,14 @@ class FinanceManagerApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Personal Finance Manager")
-        self.root.geometry("1400x950")
+        self.root.geometry("1400x900")
         self.root.minsize(760, 600)
+        self.root.resizable(True, True)
         self.root.configure(bg="#dcecff")
 
         self.expenses = []
         self.budget = 1500.00
+        self.editing_expense_index = None
         self.load_data()
 
         # Set up main window layout
@@ -53,8 +55,8 @@ class FinanceManagerApp:
             background="#ffffff",
             foreground="#142d55",
             fieldbackground="#ffffff",
-            rowheight=48,
-            font=("Arial", 12),
+            rowheight=32,
+            font=("Arial", 10),
             borderwidth=0
         )
         style.configure(
@@ -63,7 +65,7 @@ class FinanceManagerApp:
             foreground="white",
             font=("Arial", 12, "bold"),
             relief="flat",
-            padding=12
+            padding=7
         )
         style.map(
             "Finance.Treeview",
@@ -146,7 +148,7 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Content
         # ------------------------------------------------------------
-         self.content = tk.Frame(main, bg="#dcecff")
+        self.content = tk.Frame(main, bg="#dcecff")
         content = self.content
         content.pack(fill="both", expand=True, padx=18, pady=12)
 
@@ -255,16 +257,23 @@ class FinanceManagerApp:
         )
 
         # Add button
-        add_area = tk.Frame(entry_card, bg="#f8fbff", width=300)
+        add_area = tk.Frame(entry_card, bg="#f8fbff", width=250)
         add_area.pack(side="right", fill="y", padx=(18, 25))
         add_area.pack_propagate(False)
 
-        ttk.Button(
+        self.add_button = ttk.Button(
             add_area,
             text="＋  Add Expense",
             command=self.add_expense,
             style="Add.TButton"
-        ).pack(fill="x", pady=(20, 10))
+        )
+        self.add_button.pack(fill="x", pady=(20, 10))
+
+        self.cancel_edit_button = ttk.Button(
+            add_area,
+            text="Cancel Edit",
+            command=self.cancel_edit
+        )
 
         # Monthly Budget moved from the bottom summary cards
         # into the expense entry section.
@@ -305,14 +314,15 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Expense table
         # ------------------------------------------------------------
-        table_card = tk.Frame(
+        self.table_card = tk.Frame(
             content,
             bg="#ffffff",
             highlightbackground="#b9d5f2",
             highlightthickness=1,
             height=300
         )
-        table_card.pack(fill="x", pady=(0, 10))
+        table_card = self.table_card
+        table_card.pack(fill="both", expand=True, pady=(0, 10))
         table_card.pack_propagate(False)
 
         table_header = tk.Frame(table_card, bg="#174f8c", height=38)
@@ -387,6 +397,8 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Expense TreeView
         # ------------------------------------------------------------
+        # Expense TreeView
+        # ------------------------------------------------------------
         table_area = tk.Frame(table_card, bg="white")
         table_area.pack(fill="both", expand=True, padx=8, pady=8)
 
@@ -414,11 +426,12 @@ class FinanceManagerApp:
         self.tree.tag_configure("odd", background="#edf6ff")
 
         self.tree.pack(fill="both", expand=True)
-        
+
         # ------------------------------------------------------------
         # Receipt Attachment Buttons
         # ------------------------------------------------------------
-        receipt_actions = tk.Frame(content, bg="#dcecff")
+        self.receipt_actions = tk.Frame(content, bg="#dcecff")
+        receipt_actions = self.receipt_actions
         receipt_actions.pack(fill="x", pady=(0, 10))
 
         ttk.Button(
@@ -442,8 +455,20 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Action buttons
         # ------------------------------------------------------------
-        actions = tk.Frame(content, bg="#dcecff")
+        self.actions = tk.Frame(content, bg="#dcecff")
+        actions = self.actions
         actions.pack(fill="x", pady=(0, 17))
+
+        ttk.Button(
+            actions, text="Edit Selected",
+            command=self.edit_expense
+        ).pack(side="left", fill="x", expand=True, padx=5, ipady=3)
+
+        ttk.Button(
+            actions, text="Delete Selected",
+            command=self.delete_expense,
+            style="Delete.TButton"
+        ).pack(side="left", fill="x", expand=True, padx=5, ipady=3)
 
         ttk.Button(
             actions,
@@ -453,7 +478,7 @@ class FinanceManagerApp:
         ).pack(side="left", fill="x", expand=True, padx=10, ipady=3)
 
         ttk.Button(
-            actions, 
+            actions,
             text="▥  Visualize Spending",
             command=self.visualize_spending,
             style="Visualize.TButton"
@@ -462,7 +487,8 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Summary cards
         # ------------------------------------------------------------
-        cards = tk.Frame(content, bg="#dcecff")
+        self.cards = tk.Frame(content, bg="#dcecff")
+        cards = self.cards
         cards.pack(fill="x")
 
         # Total
@@ -514,7 +540,8 @@ class FinanceManagerApp:
         # ------------------------------------------------------------
         # Footer
         # ------------------------------------------------------------
-        footer = tk.Frame(main, bg="#dcecff", height=35)
+        self.footer = tk.Frame(main, bg="#dcecff", height=35)
+        footer = self.footer
         footer.pack(fill="x", padx=18, pady=(0, 4))
         footer.pack_propagate(False)
 
@@ -644,20 +671,29 @@ class FinanceManagerApp:
             fill="#b8dcff", outline=""
         )
 
+    def refresh_month_view(self):
+        """Refresh the table and totals when the selected month changes."""
+        self.display_all_expenses()
+        self.update_totals()
+
     def add_expense(self):
         # Add a new expense
-        description = self.description_entry.get()
-        amount = self.amount_entry.get()
+        description = self.description_entry.get().strip()
+        amount_text = self.amount_entry.get().strip()
         category = self.category_combobox.get()
 
-        if not description or not amount or not category:
+        if not description or not amount_text or not category:
             messagebox.showerror("Error", "All fields must be filled out.")
             return
-
         try:
-            amount = float(amount)
+            amount = float(amount_text)
+            if not (0 < amount < float("inf")):
+                raise ValueError
+            amount = round(amount, 2)
         except ValueError:
-            messagebox.showerror("Error", "Amount must be a number.")
+            messagebox.showerror(
+                "Error", "Amount must be a valid number greater than zero."
+            )
             return
 
         # expense = Expense(description, amount, category)
@@ -687,7 +723,7 @@ class FinanceManagerApp:
                 f"Expense amount: ${amount:,.2f}"
             )
             return
-            
+        
         expense = Expense(description, amount, category, date)
 
         self.expenses.append(expense)
@@ -715,8 +751,25 @@ class FinanceManagerApp:
             f"Category: {category}"
         )
 
-        
+    def get_selected_month(self):
+        """Return the month selected in the calendar as YYYY-MM."""
+        selected_date = self.date_entry.get()
 
+        try:
+            parsed_date = datetime.strptime(selected_date, "%Y-%m-%d")
+            return parsed_date.strftime("%Y-%m")
+        except ValueError:
+            # Fall back to the current month if the date field is invalid.
+            return datetime.today().strftime("%Y-%m")
+
+    def get_monthly_expenses(self):
+        """Return only expenses belonging to the month selected in the calendar."""
+        selected_month = self.get_selected_month()
+
+        return [
+            expense for expense in self.expenses
+            if expense.date.startswith(selected_month)
+        ]
     def display_all_expenses(self):
         # Clear existing rows before displaying expenses
         for item in self.tree.get_children():
@@ -780,7 +833,7 @@ class FinanceManagerApp:
                     tags=("even" if i % 2 == 0 else "odd",)
                 )
 
-        def get_selected_expense_index(self):
+    def get_selected_expense_index(self):
         """Return the underlying expense index for the selected table row."""
         selection = self.tree.selection()
         if not selection:
@@ -798,7 +851,7 @@ class FinanceManagerApp:
                 "Could not identify the selected expense."
             )
             return None
-
+    
     def delete_expense(self):
         """Delete the selected expense after user confirmation."""
         index = self.get_selected_expense_index()
@@ -808,7 +861,7 @@ class FinanceManagerApp:
         expense = self.expenses[index]
         confirmed = messagebox.askyesno(
             "Confirm Delete",
-            f"Are you sure you want to delete this expense?\\n\\n"
+            f"Are you sure you want to delete this expense?\n\n"
             f"{expense.description}: ${expense.amount:,.2f}"
         )
         if not confirmed:
@@ -939,7 +992,6 @@ class FinanceManagerApp:
         # Display all expenses again
         self.display_all_expenses()
 
-    
     def update_totals(self):
         # Calculate spending only for the selected month.
         monthly_expenses = self.get_monthly_expenses()
@@ -1013,6 +1065,7 @@ class FinanceManagerApp:
         plt.pie(totals, labels=categories, autopct='%1.1f%%')
         plt.title("Spending by Category")
         plt.show()
+
     def attach_receipt(self):
         # Get the selected expense
         selected = self.tree.selection()
@@ -1092,7 +1145,6 @@ class FinanceManagerApp:
                 "Attachment Error",
                 f"Unable to attach receipt: {error}"
             )
-
 
     def view_receipt(self):
         # Get selected expense
@@ -1190,26 +1242,28 @@ class FinanceManagerApp:
                 "Deletion Error",
                 f"Unable to delete receipt: {error}"
             )
-    def export_visible_data(self): #CSV
-        #default filename YYYY_MM_DD_HHMMSS.csv
+
+    def export_visible_data(self):  # CSV
+        # default filename YYYY_MM_DD_HHMMSS.csv
         default_filename = datetime.now().strftime("%Y_%m_%d_%H%M%S.csv")
-        #path and details
+        # path and details
         file_path = filedialog.asksaveasfilename(
-            title="Export Expenses", initialfile=default_filename, defaultextension=".csv", filetypes=[ ("CSV Files", "*.csv"), ("All Files", "*.*")]
+            title="Export Expenses", initialfile=default_filename, defaultextension=".csv",
+            filetypes=[("CSV Files", "*.csv"), ("All Files", "*.*")]
         )
         if not file_path:
             return
         try:
             with open(file_path, "w", newline="", encoding="utf-8") as csvfile:
                 writer = csv.writer(csvfile)
-                
-                writer.writerow(["Date", "Description", "Amount", "Category"])
+
+                writer.writerow(["Date", "Description", "Amount", "Category", "Balance after Budget"])
                 for item in self.tree.get_children():
                     writer.writerow(self.tree.item(item)["values"])
-            messagebox.showinfo( "Export Successful", f"Expenses exported to \n{file_path}")
+            messagebox.showinfo("Export Successful", f"Expenses exported to \n{file_path}")
         except OSError as error:
             messagebox.showerror("Creation of the CSV failed.", f"Unable to export data:\n{error}")
-    
+
     def save_data(self):
         # Save expenses and receipt attachments to JSON
         data = [
@@ -1227,33 +1281,28 @@ class FinanceManagerApp:
             json.dump(data, f, indent=4)
 
     def load_data(self):
-        # Load expenses from the existing JSON file.
+        # Load expenses from JSON
         if os.path.exists("expenses.json"):
-            try:
-                with open("expenses.json", "r", encoding="utf-8") as file:
-                    data = json.load(file)
+            with open("expenses.json", "r") as f:
+                data = json.load(f)
 
-                self.expenses = [
-                    Expense(
-                        item["description"],
-                        item["amount"],
-                        item["category"],
-                        item.get(
-                            "date",
-                            datetime.today().strftime("%Y-%m-%d")
-                        ),
-                        item.get("receipt_path")
-                    )
-                    for item in data
-                ]
-            except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-                messagebox.showerror(
-                    "Data Loading Error",
-                    f"Could not load expense data:\n{error}"
+            self.expenses = [
+                Expense(
+                    d["description"],
+                    d["amount"],
+                    d["category"],
+                    d.get(
+                        "date",
+                        datetime.today().strftime("%Y-%m-%d")
+                    ),
+                    d.get("receipt_path")
                 )
-                self.expenses = []
+                for d in data
+            ]
+
         else:
             self.expenses = []
+
 
 if __name__ == "__main__":
     root = tk.Tk()
