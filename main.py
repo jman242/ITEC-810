@@ -255,7 +255,14 @@ class FinanceManagerApp:
             sticky="ew",
             pady=7
         )
-
+        #update month view
+        self.date_entry.bind(
+            "<<DateEntrySelected>>",
+            lambda event: (
+                self.update_month_label(),
+                self.refresh_month_view()
+            )
+        )
         # Add button
         add_area = tk.Frame(entry_card, bg="#f8fbff", width=250)
         add_area.pack(side="right", fill="y", padx=(18, 25))
@@ -393,7 +400,23 @@ class FinanceManagerApp:
             text="Clear Filters",
             command=self.clear_filters
         ).pack(side="left", padx=5)
+        
+        # ------------------------------------------------------------
+        ####Month header and advance/decrement month -- set to the right of the Search & Filter Controls
+        # ------------------------------------------------------------
+        tk.Frame( filter_area, bg="white").pack(side="left", fill="x", expand=True)
+            #The following reads right to left due to the right alignment.
+        #month increment
+        ttk.Button( filter_area, text="Next ->", command=self.next_month).pack( side="right", padx=5)
+        #identify month and year
+        self.month_label = tk.Label( filter_area, text="",bg="white", fg="black", font=( "Arial", 11, "bold"))
+        self.month_label.pack( side="right", padx=10)
+        #month decrement
+        ttk.Button( filter_area, text="<- Previous", command=self.previous_month).pack( side="right", padx=5)
 
+        #update frame
+        self.update_month_label()
+        
         # ------------------------------------------------------------
         # Expense TreeView
         # ------------------------------------------------------------
@@ -674,6 +697,39 @@ class FinanceManagerApp:
         """Refresh the table and totals when the selected month changes."""
         self.display_all_expenses()
         self.update_totals()
+        
+    def update_month_label(self):           ###update the header's month and year based on the selected date
+        try:
+            current_date = datetime.strptime( self.date_entry.get(), "%Y-%m-%d")
+            #display date above table in MMMM YYYY format
+            self.month_label.config( text=current_date.strftime("%B %Y") )
+        except ValueError:
+            #failsafe in the event there is a date that cannot be accessed
+            #(IE the widget DateEntry is changed forgetting to strptime to the %Y%m%d)
+            self.month_label.config(text="Unknown Month")
+  
+    def previous_month(self):               ###decrement month - table header
+        current_date = datetime.strptime( self.date_entry.get(), "%Y-%m-%d")
+        if current_date.month == 1: #Calendar year rollover from January_(n) to December_(n-1)
+            new_date = current_date.replace( year=current_date.year - 1, month=12)
+        else:
+            new_date = current_date.replace(  month=current_date.month - 1)
+        
+        #update calendar, month label, and date range of expense table 
+        self.date_entry.set_date(new_date)
+        self.update_month_label()
+        self.refresh_month_view()
+    
+    def next_month(self):                   ###increment month - table header
+        current_date = datetime.strptime( self.date_entry.get(), "%Y-%m-%d")
+        if current_date.month == 12: #Calendar year rollover from December_(n) to January_(n+1)
+            new_date = current_date.replace( year=current_date.year + 1, month=1)
+        else:
+            new_date = current_date.replace( month=current_date.month + 1)
+        #update calendar, month label, and date range of expense table 
+        self.date_entry.set_date(new_date)
+        self.update_month_label()
+        self.refresh_month_view()
 
     def add_expense(self):
         # Add a new expense
